@@ -18,12 +18,13 @@ src/
       lab.ts                   # 観察用: slow / memstats / memory
   usecase/users.ts             # Hono非依存の業務ロジック + Zod スキーマ
   infra/
-    db.ts                      # pg Pool（終了時に pool.end()）
-    user-repository.ts         # SQL
+    db.ts                      # pg Pool + drizzle() ラッパー（終了時に pool.end()）
+    schema.ts                  # Drizzle スキーマ（DB定義の正）
+    user-repository.ts         # クエリ
   shared/
     context.ts                 # AsyncLocalStorage
     logger.ts                  # Pino（mixin で requestId を自動付与）
-db/schema.sql                  # users テーブル（initdb にマウント）
+drizzle.config.ts              # drizzle-kit 設定
 scripts/seed.sh                # シード投入（シェル学習用）
 docker-compose.yml             # Postgres 17
 ```
@@ -36,6 +37,7 @@ usecase → db`。戻り時に `requestLogger` の `finally` が status/duration
 ```
 pnpm install
 pnpm db:up        # Postgres 17 (docker compose)
+pnpm db:push      # src/infra/schema.ts を DB に反映（drizzle-kit push）
 pnpm db:seed      # users に10件投入（./scripts/seed.sh -n 100 なども可）
 pnpm dev          # tsx watch（人が触る用）
 # または本番に近い形で:
@@ -54,6 +56,8 @@ pnpm build && pnpm start
 | POST | `/lab/memory?mb=128&kind=heap|buffer&holdMs=5000` | 一時的にメモリ消費 |
 
 ## 観察コマンド集
+
+詳しい解説は [docs/](./docs/README.md) へ（プロセス・メモリ・ログの入門ガイド）。
 
 ### ログ
 
@@ -111,10 +115,12 @@ kill -9 $PID         # SIGKILL: shutdown 処理は走らない（比較用）
 ### DB
 
 ```
+pnpm db:push                          # schema.ts の内容をDBに反映
+pnpm db:generate                      # drizzle/ に SQL マイグレーションを生成（生成SQLを読むのも学習になる）
 pnpm db:psql                          # psql で入る
 docker compose exec db psql -U app -d appdb -c 'select count(*) from users;'
 ./scripts/seed.sh --reset             # 消してから入れ直す
-docker compose down -v                # ボリュームごと削除（schema.sql の再実行）
+docker compose down -v                # ボリュームごと削除 → db:push からやり直し
 ```
 
 ### その他

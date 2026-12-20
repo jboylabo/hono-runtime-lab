@@ -1,28 +1,17 @@
-import { pool } from './db.js'
+import { db } from './db.js'
+import { users } from './schema.js'
 
-export type User = {
-  id: number
-  name: string
-  email: string
-  createdAt: string
-}
+// 型はスキーマから推論させる（手書きinterfaceとのズレを防ぐ）
+export type User = typeof users.$inferSelect
+export type NewUser = typeof users.$inferInsert
 
-const columns = 'id, name, email, created_at as "createdAt"'
-
-export async function insertUser(input: {
-  name: string
-  email: string
-}): Promise<User> {
-  const { rows } = await pool.query<User>(
-    `insert into users (name, email) values ($1, $2) returning ${columns}`,
-    [input.name, input.email],
-  )
-  return rows[0]
+export async function insertUser(
+  input: Pick<NewUser, 'name' | 'email'>,
+): Promise<User> {
+  const [user] = await db.insert(users).values(input).returning()
+  return user
 }
 
 export async function listUsers(): Promise<User[]> {
-  const { rows } = await pool.query<User>(
-    `select ${columns} from users order by id`,
-  )
-  return rows
+  return db.select().from(users).orderBy(users.id)
 }

@@ -9,9 +9,9 @@ A [Hono](https://hono.dev) app running on Node.js for learning backend fundament
 - `src/http/middleware/` — request context (ALS), request logger
 - `src/http/routes/` — HTTP boundary only (`users`, `lab`)
 - `src/usecase/` — Hono-independent business logic (plain functions)
-- `src/infra/` — `pg` Pool and SQL
+- `src/infra/` — `pg` Pool + Drizzle (`schema.ts` is the source of truth; `db.ts` wraps the pool with `drizzle()`)
 - `src/shared/` — `context.ts` (AsyncLocalStorage), `logger.ts` (Pino)
-- `db/schema.sql` — mounted into the Postgres container's initdb
+- `drizzle.config.ts` — drizzle-kit config (`db:push` applies the schema, `db:generate` emits SQL migrations)
 - `scripts/seed.sh` — seed script (shell practice: `set -euo pipefail`, arg parsing, until-loop, heredoc, `$(...)`)
 
 ## Run
@@ -19,7 +19,7 @@ A [Hono](https://hono.dev) app running on Node.js for learning backend fundament
 The commands below are written for npm. If the project has a `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`, use that package manager instead.
 
 - `pnpm install`
-- `pnpm db:up` starts Postgres 17 in Docker; `pnpm db:seed` inserts users.
+- `pnpm db:up` starts Postgres 17 in Docker; `pnpm db:push` applies the Drizzle schema; `pnpm db:seed` inserts users.
 - `pnpm dev` starts the server with tsx in watch mode. It is for humans; do not start it to check your work.
 - `pnpm build` compiles with tsc to `dist/`; `pnpm start` runs it.
 

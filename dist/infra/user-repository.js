@@ -1,10 +1,9 @@
-import { pool } from './db.js';
-const columns = 'id, name, email, created_at as "createdAt"';
+import { db } from './db.js';
+import { users } from './schema.js';
 export async function insertUser(input) {
-    const { rows } = await pool.query(`insert into users (name, email) values ($1, $2) returning ${columns}`, [input.name, input.email]);
-    return rows[0];
+    const [user] = await db.insert(users).values(input).returning();
+    return user;
 }
 export async function listUsers() {
-    const { rows } = await pool.query(`select ${columns} from users order by id`);
-    return rows;
+    return db.select().from(users).orderBy(users.id);
 }
