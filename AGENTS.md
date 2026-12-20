@@ -1,19 +1,32 @@
 # AGENTS.md
 
-A [Hono](https://hono.dev) app running on Node.js. The Hono app is `src/app.ts` (default export); `src/index.ts` serves it with `@hono/node-server` on port 3000.
+A [Hono](https://hono.dev) app running on Node.js for learning backend fundamentals (HTTP, DB, logs, memory, process control). The Hono app is `src/http/app.ts` (default export); `src/server.ts` serves it with `@hono/node-server` on port 3000 and handles graceful shutdown.
+
+## Layout
+
+- `src/server.ts` — entrypoint: `@hono/node-server` + SIGTERM/SIGINT shutdown
+- `src/http/app.ts` — Hono app; middleware order is documented at the top
+- `src/http/middleware/` — request context (ALS), request logger
+- `src/http/routes/` — HTTP boundary only (`users`, `lab`)
+- `src/usecase/` — Hono-independent business logic (plain functions)
+- `src/infra/` — `pg` Pool and SQL
+- `src/shared/` — `context.ts` (AsyncLocalStorage), `logger.ts` (Pino)
+- `db/schema.sql` — mounted into the Postgres container's initdb
+- `scripts/seed.sh` — seed script (shell practice: `set -euo pipefail`, arg parsing, until-loop, heredoc, `$(...)`)
 
 ## Run
 
 The commands below are written for npm. If the project has a `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`, use that package manager instead.
 
-- `npm install`
-- `npm run dev` starts the server with tsx in watch mode. It is for humans; do not start it to check your work.
-- `npm run build` compiles with tsc to `dist/`; `npm start` runs it.
+- `pnpm install`
+- `pnpm db:up` starts Postgres 17 in Docker; `pnpm db:seed` inserts users.
+- `pnpm dev` starts the server with tsx in watch mode. It is for humans; do not start it to check your work.
+- `pnpm build` compiles with tsc to `dist/`; `pnpm start` runs it.
 
 ## Hono CLI
 
 Run `npx hono --help` first, and use the CLI instead of a dev server.
-The app is not at the default path, so pass `src/app.ts` to every command: `npx hono routes src/app.ts`.
+The app is not at the default path, so pass `src/http/app.ts` to every command: `npx hono routes src/http/app.ts`.
 
 ## Docs
 
